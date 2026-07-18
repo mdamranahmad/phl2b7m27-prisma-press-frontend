@@ -47,7 +47,28 @@ const userMenuItems: UserMenuItem[] = [
     { label: "Settings", href: "/settings", icon: Settings },
 ];
 
-export function Navbar() {
+type IUser = {
+    success: boolean;
+    statusCode: number;
+    message: string;
+    data: {
+        profile: {
+            id: string;
+            name: string;
+            email: string;
+            activeStatus: string;
+            role: string;
+            createdAt: string;
+            updatetAt: string;
+        };
+    };
+};
+
+type NavBarProps = {
+    user: IUser;
+};
+
+export function Navbar({ user }: NavBarProps) {
     const pathname = usePathname();
 
     return (
@@ -105,10 +126,10 @@ export function Navbar() {
                         <DropdownMenuContent align="end" className="w-56">
                             <div className="flex flex-col gap-0.5 px-1.5 py-1">
                                 <span className="text-sm font-medium text-foreground">
-                                    Jane Doe
+                                    {user.data?.profile.name}
                                 </span>
                                 <span className="text-xs font-normal text-muted-foreground">
-                                    jane@acme.com
+                                    {user.data?.profile.email}
                                 </span>
                             </div>
                             <DropdownMenuSeparator />

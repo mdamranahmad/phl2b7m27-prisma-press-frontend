@@ -1,7 +1,15 @@
+import { Navbar } from "@/components/shared/navBar";
+import { getMe } from "@/service/getMe";
 import React from "react";
 
-const AuthGroupLayout = ({ children }: { children: React.ReactNode }) => {
-    return <div className="max-w-7xl mx-auto">{children}</div>;
+const AuthGroupLayout = async ({ children }: { children: React.ReactNode }) => {
+    const user = await getMe();
+    return (
+        <div className="max-w-7xl mx-auto">
+            <Navbar user={user} />
+            {children}
+        </div>
+    );
 };
 
 export default AuthGroupLayout;
