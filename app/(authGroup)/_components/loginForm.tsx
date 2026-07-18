@@ -9,11 +9,9 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 const LoginForm = () => {
-    const [state, action, pending] = useActionState(loginAction, false);
+    const [state, action, pending] = useActionState(loginAction, null);
 
     // const router = useRouter();  // for client side navigation
-
-    console.log("state: ", state);
 
     useEffect(() => {
         if (!state) return;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
     LayoutDashboard,
     LogOut,
@@ -21,6 +21,9 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { logOut } from "@/service/logout";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 type NavLink = {
     label: string;
@@ -70,6 +73,26 @@ type NavBarProps = {
 
 export function Navbar({ user }: NavBarProps) {
     const pathname = usePathname();
+    const [isLogout, setIsLogout] = useState(false);
+    const router = useRouter();
+
+    console.log("user.success: ", user.success);
+
+    const handleUserMenuAction = async (action: string) => {
+        console.log(`User menu action: ${action}`);
+        if (action === "logout") {
+            await logOut();
+            setIsLogout(true);
+        }
+    };
+
+    useEffect(() => {
+        if (isLogout) {
+            toast.success("User Logged Out Successfully!");
+            router.push("/login");
+            // setIsLogout(false);
+        }
+    }, [isLogout, router]);
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
@@ -107,50 +130,71 @@ export function Navbar({ user }: NavBarProps) {
 
                 {/* Right side: user dropdown */}
                 <div className="flex items-center gap-2">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
+                    {user.success ? (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="ghost"
+                                    className="relative h-9 w-9 rounded-full p-0"
+                                >
+                                    <Avatar className="h-9 w-9">
+                                        <AvatarImage
+                                            src="/diverse-avatars.png"
+                                            alt="User avatar"
+                                        />
+                                        <AvatarFallback>JD</AvatarFallback>
+                                    </Avatar>
+                                    <span className="sr-only">
+                                        Open user menu
+                                    </span>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-56">
+                                <div className="flex flex-col gap-0.5 px-1.5 py-1">
+                                    <span className="text-sm font-medium text-foreground">
+                                        {user.data?.profile.name}
+                                    </span>
+                                    <span className="text-xs font-normal text-muted-foreground">
+                                        {user.data?.profile.email}
+                                    </span>
+                                </div>
+                                <DropdownMenuSeparator />
+                                {userMenuItems.map((item) => {
+                                    const Icon = item.icon;
+                                    return (
+                                        <DropdownMenuItem
+                                            key={item.href}
+                                            asChild
+                                        >
+                                            <Link href={item.href}>
+                                                <Icon className="mr-2 h-4 w-4" />
+                                                {item.label}
+                                            </Link>
+                                        </DropdownMenuItem>
+                                    );
+                                })}
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    variant="destructive"
+                                    onClick={async () => {
+                                        await handleUserMenuAction("logout");
+                                    }}
+                                >
+                                    <LogOut className="mr-2 h-4 w-4" />
+                                    Log out
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    ) : (
+                        <Link href={"/login"}>
                             <Button
-                                variant="ghost"
-                                className="relative h-9 w-9 rounded-full p-0"
+                                variant={"default"}
+                                className="cursor-pointer"
                             >
-                                <Avatar className="h-9 w-9">
-                                    <AvatarImage
-                                        src="/diverse-avatars.png"
-                                        alt="User avatar"
-                                    />
-                                    <AvatarFallback>JD</AvatarFallback>
-                                </Avatar>
-                                <span className="sr-only">Open user menu</span>
+                                Login
                             </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56">
-                            <div className="flex flex-col gap-0.5 px-1.5 py-1">
-                                <span className="text-sm font-medium text-foreground">
-                                    {user.data?.profile.name}
-                                </span>
-                                <span className="text-xs font-normal text-muted-foreground">
-                                    {user.data?.profile.email}
-                                </span>
-                            </div>
-                            <DropdownMenuSeparator />
-                            {userMenuItems.map((item) => {
-                                const Icon = item.icon;
-                                return (
-                                    <DropdownMenuItem key={item.href} asChild>
-                                        <Link href={item.href}>
-                                            <Icon className="mr-2 h-4 w-4" />
-                                            {item.label}
-                                        </Link>
-                                    </DropdownMenuItem>
-                                );
-                            })}
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem variant="destructive">
-                                <LogOut className="mr-2 h-4 w-4" />
-                                Log out
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                        </Link>
+                    )}
 
                     {/* Mobile menu trigger for nav links */}
                     <DropdownMenu>

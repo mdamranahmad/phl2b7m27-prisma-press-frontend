@@ -3,8 +3,6 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
-import { Navbar } from "@/components/shared/navBar";
-import { getMe } from "@/service/getMe";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
