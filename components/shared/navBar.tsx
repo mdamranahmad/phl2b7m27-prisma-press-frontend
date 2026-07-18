@@ -73,26 +73,15 @@ type NavBarProps = {
 
 export function Navbar({ user }: NavBarProps) {
     const pathname = usePathname();
-    const [isLogout, setIsLogout] = useState(false);
     const router = useRouter();
 
-    console.log("user.success: ", user.success);
-
     const handleUserMenuAction = async (action: string) => {
-        console.log(`User menu action: ${action}`);
         if (action === "logout") {
             await logOut();
-            setIsLogout(true);
-        }
-    };
-
-    useEffect(() => {
-        if (isLogout) {
             toast.success("User Logged Out Successfully!");
             router.push("/login");
-            // setIsLogout(false);
         }
-    }, [isLogout, router]);
+    };
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
