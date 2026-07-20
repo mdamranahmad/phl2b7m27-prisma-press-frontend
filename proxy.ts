@@ -1,11 +1,43 @@
+// import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import jwt, { JwtPayload } from "jsonwebtoken";
 
-export const proxy = (request: NextRequest) => {
+const AUTH_ROUTES = ["/login", "/register"];
+
+export const proxy = async (request: NextRequest) => {
     const pathName = request.nextUrl.pathname;
-    console.log("pathName: ", pathName);
-    // console.log(request.nextUrl);
-    // console.log("Proxy: ");
+
+    // First approach to get accessToken
+    // const cookieStore = await cookies();
+
+    // const accessToken = cookieStore.get("accessToken");
+
+    // Second approach to get accessToken
+    const accessToken = request.cookies.get("accessToken")?.value;
+
+    const decodedToken = accessToken
+        ? (jwt.decode(accessToken) as JwtPayload)
+        : null;
+
+    const userRole = decodedToken ? decodedToken.role : null;
+
+    if (accessToken && AUTH_ROUTES.includes(pathName)) {
+        if (userRole === "USER") {
+            return NextResponse.redirect(new URL("/dashboard", request.url));
+        } else if (userRole === "ADMIN") {
+            return NextResponse.redirect(
+                new URL("/admin-dashboard", request.url),
+            );
+        } else if (userRole === "AUTHOR") {
+            return NextResponse.redirect(
+                new URL("/author-dashboard", request.url),
+            );
+        } else {
+            return NextResponse.redirect(new URL("/", request.url));
+        }
+    }
+
     // return NextResponse.redirect(new URL("/", request.url));
     return NextResponse.next();
 };
