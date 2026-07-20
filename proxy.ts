@@ -6,13 +6,16 @@ export const proxy = (request: NextRequest) => {
     console.log("pathName: ", pathName);
     // console.log(request.nextUrl);
     // console.log("Proxy: ");
-    return NextResponse.redirect(new URL("/", request.url));
+    // return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.next();
 };
 
 export const config = {
     matcher: [
-        "/dashboard/:path*",
-        "/admin-dashboard/:path*",
-        "/author-dashboard/:path*",
+        // "/dashboard/:path*",
+        // "/admin-dashboard/:path*",
+        // "/author-dashboard/:path*",
+        // Exclude API routes, static files, image optimizations, and .png files
+        "/((?!api|_next/static|favicon.ico|_next/image|.*\\.png$).*)",
     ],
 };
