@@ -1,9 +1,11 @@
 // import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 import jwt, { JwtPayload } from "jsonwebtoken";
 
 const AUTH_ROUTES = ["/login", "/register"];
+
+const PUBLIC_ROUTES = ["/", "/news", "/login", "/register"];
 
 export const proxy = async (request: NextRequest) => {
     const pathName = request.nextUrl.pathname;
@@ -38,6 +40,13 @@ export const proxy = async (request: NextRequest) => {
         }
     }
 
+    const isPublicRoutes = PUBLIC_ROUTES.some(
+        (route) => pathName === route || pathName.startsWith(route + "/"),
+    );
+
+    if (!accessToken && !isPublicRoutes) {
+        return NextResponse.redirect(new URL("/login", request.url));
+    }
     // return NextResponse.redirect(new URL("/", request.url));
     return NextResponse.next();
 };
