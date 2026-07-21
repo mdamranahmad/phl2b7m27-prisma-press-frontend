@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
 import { JwtPayload } from "jsonwebtoken";
 import { jwtUtils } from "./utils/jwt";
+import { refreshToken } from "./service/refreshToken";
 
 const AUTH_ROUTES = ["/login", "/register"];
 
@@ -17,25 +18,56 @@ export const proxy = async (request: NextRequest) => {
     // const accessToken = cookieStore.get("accessToken");
 
     // Second approach to get accessToken
-    const accessToken = request.cookies.get("accessToken")?.value;
+    let accessToken = request.cookies.get("accessToken")?.value;
 
-    const decodedToken = accessToken
+    const getRefreshToken = request.cookies.get("refreshToken")?.value;
+
+    let decodedAccessToken = accessToken
         ? jwtUtils.tokenVarification(
               accessToken,
               process.env.JWT_SECRET_KEY as string,
           )
         : null;
 
-    const userRole =
-        decodedToken?.success && decodedToken.data
-            ? (decodedToken.data as JwtPayload).role
-            : null;
+    const decodedRefreshToken = getRefreshToken
+        ? jwtUtils.tokenVarification(
+              getRefreshToken,
+              process.env.JWT_REFRESH_SECRET_KEY as string,
+          )
+        : null;
 
-    if (!decodedToken?.success) {
+    if (!decodedAccessToken?.success && decodedRefreshToken?.success) {
+        const result = await refreshToken();
+
+        if (result.success) {
+            const newAccessToken = result.data;
+
+            cookieStore.set("accessToken", newAccessToken, {
+                httpOnly: true,
+                maxAge: 60 * 60 * 24,
+                sameSite: "lax",
+            });
+
+            accessToken = newAccessToken;
+
+            decodedAccessToken = jwtUtils.tokenVarification(
+                newAccessToken,
+                process.env.JWT_SECRET_KEY as string,
+            );
+        }
+    }
+
+    if (!decodedAccessToken?.success) {
+
         // token expired or invalid, clear the cookies
         cookieStore.delete("accessToken");
-        return NextResponse.redirect(new URL("/login", request.url));
+        // return NextResponse.redirect(new URL("/login", request.url));
     }
+
+    const userRole =
+        decodedAccessToken?.success && decodedAccessToken.data
+            ? (decodedAccessToken.data as JwtPayload).role
+            : null;
 
     if (accessToken && AUTH_ROUTES.includes(pathName)) {
         if (userRole === "USER") {

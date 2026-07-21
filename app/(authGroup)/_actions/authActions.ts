@@ -18,8 +18,8 @@ export const loginAction = async (
     previousState: LoginState,
     formData: FormData,
 ) => {
-    console.log("formData: ", formData);
-    console.log(previousState);
+    // console.log("formData: ", formData);
+    // console.log(previousState);
 
     const email = formData.get("email");
     const password = formData.get("password");
