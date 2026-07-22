@@ -8,6 +8,7 @@ import { refreshToken } from "./service/refreshToken";
 const AUTH_ROUTES = ["/login", "/register"];
 
 const PUBLIC_ROUTES = ["/", "/news", "/login", "/register"];
+// const PUBLIC_ROUTES = ["/", "/news"];
 
 export const proxy = async (request: NextRequest) => {
     const pathName = request.nextUrl.pathname;

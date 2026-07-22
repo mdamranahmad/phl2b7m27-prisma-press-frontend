@@ -37,10 +37,13 @@ type UserMenuItem = {
 };
 
 const navLinks: NavLink[] = [
+    { label: "Home", href: "/" },
     { label: "Dashboard", href: "/dashboard" },
-    { label: "Projects", href: "/projects" },
-    { label: "Team", href: "/team" },
-    { label: "Reports", href: "/reports" },
+    { label: "About", href: "/about" },
+    { label: "Pricing", href: "/payment" },
+    { label: "Contact", href: "/contact" },
+    { label: "News", href: "/news" },
+    { label: "Premium", href: "/premium" },
 ];
 
 const userMenuItems: UserMenuItem[] = [
@@ -121,7 +124,7 @@ export function Navbar({ user }: NavBarProps) {
                 <div className="flex items-center gap-2">
                     {user.success ? (
                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
+                            <DropdownMenuTrigger>
                                 <Button
                                     variant="ghost"
                                     className="relative h-9 w-9 rounded-full p-0"
@@ -153,7 +156,6 @@ export function Navbar({ user }: NavBarProps) {
                                     return (
                                         <DropdownMenuItem
                                             key={item.href}
-                                            asChild
                                         >
                                             <Link href={item.href}>
                                                 <Icon className="mr-2 h-4 w-4" />
@@ -187,7 +189,7 @@ export function Navbar({ user }: NavBarProps) {
 
                     {/* Mobile menu trigger for nav links */}
                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
+                        <DropdownMenuTrigger>
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -201,7 +203,7 @@ export function Navbar({ user }: NavBarProps) {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
                             {navLinks.map((link) => (
-                                <DropdownMenuItem key={link.href} asChild>
+                                <DropdownMenuItem key={link.href}>
                                     <Link href={link.href}>{link.label}</Link>
                                 </DropdownMenuItem>
                             ))}
