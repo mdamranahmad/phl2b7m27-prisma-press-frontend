@@ -7,7 +7,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { CheckIcon } from "lucide-react";
-import { getSubscriptionStatus } from "../../_actions/getSubscriptionStatus";
+// import { getSubscriptionStatus } from "../../_actions/getSubscriptionStatus";
 import { SubscribeButton } from "./SubscribeButton";
 
 export async function PricingSection() {
@@ -52,7 +52,8 @@ export async function PricingSection() {
                         Support independent journalism
                     </li>
                 </ul>
-                {!isActive && <SubscribeButton />}
+                {/* {!isActive && <SubscribeButton />} */}
+                {<SubscribeButton />}
                 {/* {<SubscribeButton />} */}
             </CardContent>
         </Card>
