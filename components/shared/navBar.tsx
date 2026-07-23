@@ -124,23 +124,25 @@ export function Navbar({ user }: NavBarProps) {
                 <div className="flex items-center gap-2">
                     {user.success ? (
                         <DropdownMenu>
-                            <DropdownMenuTrigger>
-                                <Button
-                                    variant="ghost"
-                                    className="relative h-9 w-9 rounded-full p-0"
-                                >
-                                    <Avatar className="h-9 w-9">
-                                        <AvatarImage
-                                            src="/diverse-avatars.png"
-                                            alt="User avatar"
-                                        />
-                                        <AvatarFallback>JD</AvatarFallback>
-                                    </Avatar>
-                                    <span className="sr-only">
-                                        Open user menu
-                                    </span>
-                                </Button>
-                            </DropdownMenuTrigger>
+                            <DropdownMenuTrigger
+                                render={
+                                    <Button
+                                        variant="ghost"
+                                        className="relative h-9 w-9 rounded-full p-0"
+                                    >
+                                        <Avatar className="h-9 w-9">
+                                            <AvatarImage
+                                                src="/diverse-avatars.png"
+                                                alt="User avatar"
+                                            />
+                                            <AvatarFallback>JD</AvatarFallback>
+                                        </Avatar>
+                                        <span className="sr-only">
+                                            Open user menu
+                                        </span>
+                                    </Button>
+                                }
+                            />
                             <DropdownMenuContent align="end" className="w-56">
                                 <div className="flex flex-col gap-0.5 px-1.5 py-1">
                                     <span className="text-sm font-medium text-foreground">
@@ -154,9 +156,7 @@ export function Navbar({ user }: NavBarProps) {
                                 {userMenuItems.map((item) => {
                                     const Icon = item.icon;
                                     return (
-                                        <DropdownMenuItem
-                                            key={item.href}
-                                        >
+                                        <DropdownMenuItem key={item.href}>
                                             <Link href={item.href}>
                                                 <Icon className="mr-2 h-4 w-4" />
                                                 {item.label}
@@ -189,18 +189,20 @@ export function Navbar({ user }: NavBarProps) {
 
                     {/* Mobile menu trigger for nav links */}
                     <DropdownMenu>
-                        <DropdownMenuTrigger>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="md:hidden"
-                            >
-                                <Menu className="h-5 w-5" />
-                                <span className="sr-only">
-                                    Open navigation menu
-                                </span>
-                            </Button>
-                        </DropdownMenuTrigger>
+                        <DropdownMenuTrigger
+                            render={
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="md:hidden"
+                                >
+                                    <Menu className="h-5 w-5" />
+                                    <span className="sr-only">
+                                        Open navigation menu
+                                    </span>
+                                </Button>
+                            }
+                        />
                         <DropdownMenuContent align="end" className="w-48">
                             {navLinks.map((link) => (
                                 <DropdownMenuItem key={link.href}>
