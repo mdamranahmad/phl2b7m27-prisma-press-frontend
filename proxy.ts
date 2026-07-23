@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { JwtPayload } from "jsonwebtoken";
 import { jwtUtils } from "./utils/jwt";
 import { refreshToken } from "./service/refreshToken";
+import { getSubscriptionStatus } from "./app/(publicGroup)/_actions/getSubscriptionStatus";
 
 const AUTH_ROUTES = ["/login", "/register"];
 
@@ -59,7 +60,6 @@ export const proxy = async (request: NextRequest) => {
     }
 
     if (!decodedAccessToken?.success) {
-
         // token expired or invalid, clear the cookies
         cookieStore.delete("accessToken");
         // return NextResponse.redirect(new URL("/login", request.url));
@@ -108,6 +108,29 @@ export const proxy = async (request: NextRequest) => {
     ) {
         return NextResponse.redirect(new URL("/", request.url));
     }
+
+    // const statusResult = await getSubscriptionStatus();
+
+    // const isActive = Boolean(
+    //     statusResult?.success && statusResult.data?.subscribed,
+    // );
+
+    if (pathName === "/premium") {
+        const statusResult = await getSubscriptionStatus();
+
+        const isActive = Boolean(
+            statusResult?.success && statusResult.data?.subscribed,
+        );
+        if (!isActive) {
+            return NextResponse.redirect(new URL("/payment", request.url));
+        }
+    }
+
+    // if (pathName === "/payment") {
+    //     if (isActive) {
+    //         return NextResponse.redirect(new URL("/premium", request.url));
+    //     }
+    // }
     // return NextResponse.redirect(new URL("/", request.url));
     return NextResponse.next();
 };

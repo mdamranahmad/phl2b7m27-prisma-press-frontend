@@ -7,21 +7,14 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { CheckIcon } from "lucide-react";
-// import { getSubscriptionStatus } from "../../_actions/getSubscriptionStatus";
 import { SubscribeButton } from "./SubscribeButton";
+import { getSubscriptionStatus } from "../../_actions/getSubscriptionStatus";
 
 export async function PricingSection() {
-    // const statusResult = await getSubscriptionStatus()
-    const statusResult = {
-        success: true,
-        data: {
-            isSubscribed: true,
-            currentPeriodEnd: new Date().toISOString(),
-        },
-    };
+    const statusResult = await getSubscriptionStatus();
 
     const isActive = Boolean(
-        statusResult?.success && statusResult.data?.isSubscribed,
+        statusResult?.success && statusResult.data?.subscribed,
     );
 
     return (
@@ -52,9 +45,7 @@ export async function PricingSection() {
                         Support independent journalism
                     </li>
                 </ul>
-                {/* {!isActive && <SubscribeButton />} */}
-                {<SubscribeButton />}
-                {/* {<SubscribeButton />} */}
+                {!isActive && <SubscribeButton />}
             </CardContent>
         </Card>
     );
