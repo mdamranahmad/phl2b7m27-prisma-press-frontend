@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 const LoginForm = () => {
-    const [state, action, pending] = useActionState(loginAction, null);
+    const [state, action, pending] = useActionState(loginAction, false);
 
     // const router = useRouter();  // for client side navigation
 

@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
             { hostname: "bernardmarr.com" },
             { hostname: "static.vecteezy.com" },
             { hostname: "thumbs.dreamstime.com" },
+            { hostname: "images.unsplash.com" },
             {
                 hostname: "example.com",
             },
