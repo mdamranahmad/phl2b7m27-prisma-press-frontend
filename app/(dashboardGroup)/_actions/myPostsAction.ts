@@ -9,6 +9,63 @@ type PostState = {
     data: Record<string, any>;
 };
 
+export const updatePost = async (
+    postId: string,
+    prevState: PostState,
+    formdata: FormData,
+) => {
+    const payload = {
+        title: formdata.get("title") ?? "",
+        content: formdata.get("content") ?? "",
+        thumbnail: formdata.get("thumbnail") ?? "",
+        tags: formdata.get("tags")?.toString().split(", ") ?? "",
+        isPremium: formdata.get("isPremium") === "on",
+    };
+
+    const cookieStore = await cookies();
+
+    const accessToken = cookieStore.get("accessToken")?.value || null;
+
+    if (!accessToken) {
+        return {
+            success: false,
+            message: "User not Logged in!",
+        };
+    }
+
+    const res = await fetch(
+        `${process.env.BACKEND_API_URL}/api/posts/${postId}`,
+        {
+            method: "PATCH",
+            headers: {
+                cookie: `accessToken=${accessToken}`,
+                "content-type": "application/json",
+            },
+            body: JSON.stringify(payload),
+        },
+    );
+
+    const result = await res.json();
+
+    if (result.success) {
+        revalidateTag("my-posts", {
+            expire: 0,
+        });
+    }
+
+    if (result.success && result.data?.isPremium) {
+        revalidateTag("premium-posts", {
+            expire: 0,
+        });
+    } else {
+        revalidateTag("public-posts", {
+            expire: 0,
+        });
+    }
+
+    return result;
+};
+
 export const createPost = async (prevState: PostState, formdata: FormData) => {
     const payload = {
         title: formdata.get("title"),
@@ -18,15 +75,9 @@ export const createPost = async (prevState: PostState, formdata: FormData) => {
         isPremium: formdata.get("isPremium") === "on",
     };
 
-    console.log("payload: ", payload);
-
     const cookieStore = await cookies();
 
-    console.log("cookieStore: ", cookieStore);
-
     const accessToken = cookieStore.get("accessToken")?.value || null;
-
-    console.log("accessToken: ", accessToken);
 
     if (!accessToken) {
         return {
@@ -46,16 +97,14 @@ export const createPost = async (prevState: PostState, formdata: FormData) => {
 
     const result = await res.json();
 
-    console.log("result, ", result);
-
     if (result.success) {
-        revalidateTag("my-posts", "max");
+        revalidateTag("my-posts", { expire: 0 });
     }
 
     if (result.success && result.data.isPremium) {
-        revalidateTag("premium-posts", "max");
+        revalidateTag("premium-posts", { expire: 0 });
     } else {
-        revalidateTag("public-posts", "max");
+        revalidateTag("public-posts", { expire: 0 });
     }
 
     return result;
