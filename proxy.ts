@@ -91,7 +91,14 @@ export const proxy = async (request: NextRequest) => {
     );
 
     if (!accessToken && !isPublicRoutes) {
-        return NextResponse.redirect(new URL("/login", request.url));
+        const loginUrl = new URL("/login", request.url);
+
+        loginUrl.searchParams.set(
+            "redirectTo",
+            pathName
+        );
+
+        return NextResponse.redirect(loginUrl);
     }
 
     // Authorizing Role Based Protection for Routes
