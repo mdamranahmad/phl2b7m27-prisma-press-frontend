@@ -24,6 +24,7 @@ import {
 import { logOut } from "@/service/logout";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { NavBarProps } from "@/lib/types";
 
 type NavLink = {
     label: string;
@@ -53,26 +54,6 @@ const userMenuItems: UserMenuItem[] = [
     { label: "Settings", href: "/settings", icon: Settings },
 ];
 
-type IUser = {
-    success: boolean;
-    statusCode: number;
-    message: string;
-    data: {
-        profile: {
-            id: string;
-            name: string;
-            email: string;
-            activeStatus: string;
-            role: string;
-            createdAt: string;
-            updatetAt: string;
-        };
-    };
-};
-
-type NavBarProps = {
-    user: IUser;
-};
 
 export function Navbar({ user }: NavBarProps) {
     const pathname = usePathname();
