@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
 import { JwtPayload } from "jsonwebtoken";
 import { jwtUtils } from "./utils/jwt";
-import { refreshToken } from "./service/refreshToken";
+import { getNewRefreshToken } from "./service/refreshToken";
 import { getSubscriptionStatus } from "./app/(publicGroup)/_actions/getSubscriptionStatus";
 
 const AUTH_ROUTES = ["/login", "/register"];
@@ -39,7 +39,7 @@ export const proxy = async (request: NextRequest) => {
         : null;
 
     if (!decodedAccessToken?.success && decodedRefreshToken?.success) {
-        const result = await refreshToken();
+        const result = await getNewRefreshToken();
 
         if (result.success) {
             const newAccessToken = result.data;

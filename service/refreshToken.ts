@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 
-export const refreshToken = async () => {
+export const getNewRefreshToken = async () => {
     const cookieStore = await cookies();
 
     const refreshToken = cookieStore.get("refreshToken")?.value;

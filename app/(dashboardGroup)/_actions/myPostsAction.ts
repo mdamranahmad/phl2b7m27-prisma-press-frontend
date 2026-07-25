@@ -1,6 +1,6 @@
 "use server";
+import { getValidAccessToken } from "@/service/getValidAccessToken";
 import { revalidateTag } from "next/cache";
-import { cookies } from "next/headers";
 
 type PostState = {
     success: true;
@@ -22,14 +22,12 @@ export const updatePost = async (
         isPremium: formdata.get("isPremium") === "on",
     };
 
-    const cookieStore = await cookies();
-
-    const accessToken = cookieStore.get("accessToken")?.value || null;
+    const accessToken = (await getValidAccessToken()).data;
 
     if (!accessToken) {
         return {
             success: false,
-            message: "User not Logged in!",
+            message: "User not logged in!",
         };
     }
 
@@ -51,16 +49,16 @@ export const updatePost = async (
         revalidateTag("my-posts", {
             expire: 0,
         });
-    }
 
-    if (result.success && result.data?.isPremium) {
-        revalidateTag("premium-posts", {
-            expire: 0,
-        });
-    } else {
-        revalidateTag("public-posts", {
-            expire: 0,
-        });
+        if (result.data?.isPremium) {
+            revalidateTag("premium-posts", {
+                expire: 0,
+            });
+        } else {
+            revalidateTag("public-posts", {
+                expire: 0,
+            });
+        }
     }
 
     return result;
@@ -75,17 +73,13 @@ export const createPost = async (prevState: PostState, formdata: FormData) => {
         isPremium: formdata.get("isPremium") === "on",
     };
 
-    const cookieStore = await cookies();
-
-    const accessToken = cookieStore.get("accessToken")?.value || null;
-
+    const accessToken = (await getValidAccessToken()).data;
     if (!accessToken) {
         return {
             success: false,
             message: "User not logged in!",
         };
     }
-
     const res = await fetch(`${process.env.BACKEND_API_URL}/api/posts`, {
         method: "POST",
         headers: {
@@ -99,22 +93,19 @@ export const createPost = async (prevState: PostState, formdata: FormData) => {
 
     if (result.success) {
         revalidateTag("my-posts", { expire: 0 });
-    }
 
-    if (result.success && result.data.isPremium) {
-        revalidateTag("premium-posts", { expire: 0 });
-    } else {
-        revalidateTag("public-posts", { expire: 0 });
+        if (result.data?.isPremium) {
+            revalidateTag("premium-posts", { expire: 0 });
+        } else {
+            revalidateTag("public-posts", { expire: 0 });
+        }
     }
 
     return result;
 };
 
 export const getMyPosts = async () => {
-    const cookieStore = await cookies();
-
-    const accessToken = cookieStore.get("accessToken")?.value || null;
-
+    const accessToken = (await getValidAccessToken()).data;
     if (!accessToken) {
         return {
             success: false,
@@ -133,7 +124,7 @@ export const getMyPosts = async () => {
             },
         },
     );
-    const result = res.json();
+    const result = await res.json();
 
     return result;
 };

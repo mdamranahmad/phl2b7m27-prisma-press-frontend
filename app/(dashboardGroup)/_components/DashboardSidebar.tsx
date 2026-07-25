@@ -43,7 +43,7 @@ export default function DashboardSidebar({ user }: NavBarProps) {
 
     const role = user?.data?.profile?.role;
 
-    const navItems = roleMenuMap[role];
+    const navItems = roleMenuMap[role] ?? sidebarMenuItems.USER ?? [];
 
     // const navItems = sidebarMenuItems.USER;
 
