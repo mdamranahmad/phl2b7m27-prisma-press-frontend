@@ -22,7 +22,6 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { logOut } from "@/service/logout";
-import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { NavBarProps } from "@/lib/types";
 
@@ -33,8 +32,9 @@ type NavLink = {
 
 type UserMenuItem = {
     label: string;
-    href: string;
+    href?: string;
     icon: React.ComponentType<{ className?: string }>;
+    action: string;
 };
 
 const navLinks: NavLink[] = [
@@ -48,18 +48,28 @@ const navLinks: NavLink[] = [
 ];
 
 const userMenuItems: UserMenuItem[] = [
-    { label: "Profile", href: "/profile", icon: User },
-    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { label: "Billing", href: "/billing", icon: CreditCard },
-    { label: "Settings", href: "/settings", icon: Settings },
+    { label: "Profile", icon: User, action: "profile" },
+    { label: "Dashboard", icon: LayoutDashboard, action: "dashboard" },
+    { label: "Billing", icon: CreditCard, action: "billing" },
+    { label: "Settings", icon: Settings, action: "settings" },
 ];
-
 
 export function Navbar({ user }: NavBarProps) {
     const pathname = usePathname();
     const router = useRouter();
 
     const handleUserMenuAction = async (action: string) => {
+        if (action === "dashboard") {
+            if (user?.data?.profile?.role === "USER") {
+                router.push("/dashboard");
+            } else if (user?.data?.profile?.role === "ADMIN") {
+                router.push("/admin-dashboard");
+            } else if (user?.data?.profile?.role === "AUTHOR") {
+                router.push("/author-dashboard");
+            }
+            return;
+        }
+
         if (action === "logout") {
             await logOut();
             toast.success("User Logged Out Successfully!");
@@ -116,7 +126,12 @@ export function Navbar({ user }: NavBarProps) {
                                                 src="/diverse-avatars.png"
                                                 alt="User avatar"
                                             />
-                                            <AvatarFallback>JD</AvatarFallback>
+                                            <AvatarFallback>
+                                                {user.data?.profile.name.slice(
+                                                    0,
+                                                    2,
+                                                )}
+                                            </AvatarFallback>
                                         </Avatar>
                                         <span className="sr-only">
                                             Open user menu
@@ -137,11 +152,16 @@ export function Navbar({ user }: NavBarProps) {
                                 {userMenuItems.map((item) => {
                                     const Icon = item.icon;
                                     return (
-                                        <DropdownMenuItem key={item.href}>
-                                            <Link href={item.href}>
-                                                <Icon className="mr-2 h-4 w-4" />
-                                                {item.label}
-                                            </Link>
+                                        <DropdownMenuItem
+                                            key={item.label}
+                                            onClick={() =>
+                                                handleUserMenuAction(
+                                                    item.action,
+                                                )
+                                            }
+                                        >
+                                            <Icon className="mr-2 h-4 w-4" />
+                                            {item.label}
                                         </DropdownMenuItem>
                                     );
                                 })}
@@ -187,7 +207,9 @@ export function Navbar({ user }: NavBarProps) {
                         <DropdownMenuContent align="end" className="w-48">
                             {navLinks.map((link) => (
                                 <DropdownMenuItem key={link.href}>
-                                    <Link href={link.href}>{link.label}</Link>
+                                    <Link className="w-full" href={link.href}>
+                                        {link.label}
+                                    </Link>
                                 </DropdownMenuItem>
                             ))}
                         </DropdownMenuContent>
